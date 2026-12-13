@@ -9,7 +9,8 @@ __pycache__/
 venv/
 
 .steamlit/
-
+#command to unhide streamlit folder = mv .streamlit streamlit
 
 
 dist/
+

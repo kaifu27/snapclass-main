@@ -1,3 +1,4 @@
+streamlit
 # Utilities
 
 numpy
@@ -20,4 +21,7 @@ segno
 pillow
 
 # Frontend library
-streamlit
+
+
+librosa # file loading and editing like audio files etc.
+resemblyzer # Makes embedding of the file to be verified 

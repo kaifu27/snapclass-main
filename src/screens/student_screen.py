@@ -146,35 +146,57 @@ def student_screen():
 
             try:
                 audio_data = st.audio_input('Record a short phrase like I am present, My name is Kaif.')
-            except Exception:
-                st.error('Audio Data Failed!')
+            except Exception as e:
+                st.error(f'Audio Data Failed: {e}')
 
             if st.button('Create Account', type='primary'):
                 if new_name:
-                    with st.spinner('Creating profile..'):
+                    with st.spinner('Creating profile...'):
                         img = np.array(Image.open(photo_source))
                         encodings = get_face_embeddings(img)
                         if encodings:
                             face_emb = encodings[0].tolist()
-
                             voice_emb = None
-                            if audio_data:
-                                voice_emb = get_voice_embedding(audio_data.read())
 
+                            #Process voice recording
+                            if audio_data is not None:
+                                audio_bytes = audio_data.getvalue()
+                                
+                                if len(audio_bytes)>0:
+                                    with st.spinner("Processing voice embedding..."):
+                                        voice_emb = get_voice_embedding(audio_bytes)
+                                    if voice_emb is None:
+                                        st.error("Voice embedding generation failed!")
+                                        st.stop()
+
+                                    st.success(f"Voice embedding generated! Dimensions: {len(voice_emb)}")
+
+                                else:
+                                    st.warning("Empty audio recording. Registering without voice.")
+                            else:
+                                st.warning("No voice recording detected. Registering without voice.")
+
+                            # Save student to Supabase
                             response_data = create_student(new_name, face_embedding=face_emb, voice_embedding= voice_emb)
 
                             if response_data:
+                                if response_data[0].get("voice_embedding") is not None:
+                                    st.success("Voice embedding saved successfully!")
+                                else:
+                                    st.warning("Student registered without voice embedding.")
                                 train_classifier()
                                 st.session_state.is_logged_in = True
-                                st.session_state.user_role = 'student'
+                                st.session_state.user_role = "student"
                                 st.session_state.student_data = response_data[0]
-                                st.toast(f'Profile Created! Hi {new_name}!')
+                                st.toast(f"Profile Created! Hi {new_name}!")
                                 time.sleep(1)
                                 st.rerun()
-                            else:
-                                st.error("Couldn't capture your facial features for registration")
 
-                                
+                            else:
+                                st.error("Student registeration failed!")
+                        else:
+                            st.error("Couldn't capture your facial features for registration")
+                
                 else:
                     st.warning('Please enter your name!')
 
